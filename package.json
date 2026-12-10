@@ -1,6 +1,6 @@
 {
   "name": "book-page-capture-ocr",
-  "version": "1.0.1",
+  "version": "1.1.0-alpha.1",
   "author": "BookCaptureOCR",
   "description": "Công cụ tự động lật trang, chụp sách đa màn hình, OCR (Nhật/Việt/Anh), gộp & chia PDF phục vụ luyện thi.",
   "main": "dist/main/index.js",

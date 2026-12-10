@@ -1,4 +1,4 @@
-BOOK CAPTURE OCR V3 - PHIEN BAN 1.0.1
+BOOK CAPTURE OCR V3 - PHIEN BAN 1.1.0-alpha.1
 ====================================
 
 1. Chay thu
@@ -36,3 +36,13 @@ BOOK CAPTURE OCR V3 - PHIEN BAN 1.0.1
 Luu y:
    - Can cho phep tai binary tu GitHub Releases hoac mirror tuong ung.
    - Neu antivirus/Windows Smart App Control chan electron.exe, cho phep file da tai tu nguon chinh thuc.
+
+
+6. OCR bo sung vung dap an (V1.1.0-alpha.1)
+   - OCR toan trang van duoc giu nguyen nhu V1.0.1.
+   - Neu van ban trang co dau hieu trang giai dap (vi du: 解答 / 解説 / 正解 / Answer), app cat rieng vung dau trang (x=4%, y=8%, rong=93%, cao=35%).
+   - Vung cat duoc phong dai 2 lan, tang tuong phan va OCR lai bang che do SINGLE_BLOCK.
+   - Ket qua duoc noi vao file TXT trong khoi OCR BO SUNG VUNG DAP AN.
+   - Tao them *_answer_ocr.json de kiem tra cac trang dap an.
+   - detected chi co nghia la OCR doc duoc nhan dien va ky tu lua chon; khong phai xac minh dap an dung. needs_review/missing can duoc kiem tra bang anh goc.
+   - Thu nghiem voi sach co bo cuc khac nhau truoc khi chay hang tram trang.

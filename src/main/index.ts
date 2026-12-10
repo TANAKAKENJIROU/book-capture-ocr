@@ -192,7 +192,7 @@ function buildVietnameseMenu(): void {
             void dialog.showMessageBox(mainWindow, {
               type: "info",
               title: "Giới thiệu",
-              message: "Chụp Sách Tự Động & OCR (Phiên bản 1.0.1)",
+              message: "Chụp Sách Tự Động & OCR (Phiên bản 1.1.0-alpha.1)",
               detail:
                 "Hỗ trợ đa màn hình (màn hình chính & màn hình rời), tự động lật trang, chờ khung hình ổn định, OCR Nhật/Việt/Anh, gộp & chia PDF và xuất prompt biên tập CSV."
             });
