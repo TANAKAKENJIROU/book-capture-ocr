@@ -1,0 +1,79 @@
+{
+  "name": "book-page-capture-ocr",
+  "version": "1.0.1",
+  "author": "BookCaptureOCR",
+  "description": "Công cụ tự động lật trang, chụp sách đa màn hình, OCR (Nhật/Việt/Anh), gộp & chia PDF phục vụ luyện thi.",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "copy:html": "node scripts/copy-assets.js",
+    "build": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && npm run copy:html",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis portable --x64",
+    "dist:nsis": "npm run build && electron-builder --win nsis --x64",
+    "dist:portable": "npm run build && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "4.2.1",
+    "pdf-lib": "1.17.1",
+    "sharp": "0.33.5",
+    "tesseract.js": "5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "electron": "45.6.2",
+    "electron-builder": "26.18.1",
+    "typescript": "5.7.2"
+  },
+  "build": {
+    "appId": "com.examstudy.bookcaptureocr",
+    "productName": "BookCaptureOCR",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/@nut-tree-fork/nut-js/**/*",
+      "node_modules/sharp/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/tessdata",
+        "to": "tessdata",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "assets/prompts",
+        "to": "prompts",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icons/camera.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

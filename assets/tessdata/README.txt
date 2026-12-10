@@ -1,0 +1,1 @@
+Nếu muốn OCR chạy hoàn toàn không cần mạng, hãy chép 3 tệp jpn.traineddata, vie.traineddata, eng.traineddata vào thư mục này trước khi build .exe. Nếu để trống, ứng dụng sẽ tự tải dữ liệu ngôn ngữ khi chạy OCR lần đầu.

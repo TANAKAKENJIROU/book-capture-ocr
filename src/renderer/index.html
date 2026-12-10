@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chụp Sách Tự Động & OCR</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      margin: 0;
+      padding: 18px 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 19px; margin: 0; color: #38bdf8; }
+    .subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card h2 {
+      font-size: 14px;
+      margin: 0 0 10px 0;
+      color: #93c5fd;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    label { display: block; font-size: 12px; margin-top: 9px; color: #cbd5e1; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 9px; flex-wrap: wrap; }
+    button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      background: #0284c7;
+      color: #fff;
+      transition: background 0.15s;
+    }
+    button:hover { background: #0369a1; }
+    button.success { background: #16a34a; }
+    button.success:hover { background: #15803d; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    button.secondary { background: #334155; color: #e2e8f0; }
+    button.secondary:hover { background: #475569; }
+    button.small { padding: 3px 8px; font-size: 11px; }
+    .badge {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .points-list {
+      font-size: 12px;
+      margin-top: 8px;
+      max-height: 92px;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+    .point-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px dashed #1e293b;
+    }
+    .point-item:last-child { border-bottom: none; }
+    .progress-wrap {
+      margin-top: 12px;
+      background: #0f172a;
+      border-radius: 8px;
+      height: 16px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      transition: width 0.25s;
+    }
+    #statusText { margin-top: 10px; font-size: 13px; color: #f8fafc; min-height: 20px; }
+    #filesOut {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #86efac;
+      white-space: pre-line;
+      max-height: 125px;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Chụp Sách Tự Động & OCR</h1>
+      <div class="subtitle">Hỗ trợ đa màn hình (chính & rời) • Chụp toàn bộ sách trước → OCR sau khi chụp xong → ghi nối tiếp vào một file .txt và xuất PDF</div>
+    </div>
+    <button id="btnOpenPrompt" type="button" class="secondary">Mở Prompt mẫu biên tập CSV</button>
+  </div>
+
+  <div class="grid">
+    <!-- Thẻ 1 -->
+    <div class="card">
+      <h2>1. Màn hình, Khung trang sách & Cách lật trang</h2>
+
+      <label for="displaySelect">Màn hình cần chụp (khi kéo chọn khung trên màn hình nào, app sẽ tự chọn màn hình đó)</label>
+      <div class="row" style="flex-wrap:nowrap; margin-top:4px;">
+        <select id="displaySelect" style="flex:1; margin-top:0;"></select>
+        <button id="btnRefreshDisplays" type="button" class="secondary">Làm mới</button>
+      </div>
+
+      <div class="row">
+        <button id="btnPickCrop" type="button">Kéo chọn khung trang (mọi màn hình)</button>
+        <button id="btnResetCrop" type="button" class="secondary">Chụp cả màn hình này</button>
+      </div>
+      <div style="margin-top:6px;">
+        <span id="cropInfo" class="badge">Chưa chọn khung (chụp toàn màn hình đã chọn)</span>
+      </div>
+
+      <label for="turnMethod">Phương thức lật trang</label>
+      <select id="turnMethod">
+        <option value="key">Gửi phím (Mũi tên phải →, PageDown, Space)</option>
+        <option value="click">Click vào điểm trên màn hình (hỗ trợ nhiều điểm & nhiều màn hình)</option>
+      </select>
+
+      <div id="keyOptions">
+        <label for="turnKey">Phím lật trang</label>
+        <select id="turnKey">
+          <option value="Right">Mũi tên phải (→)</option>
+          <option value="PageDown">PageDown</option>
+          <option value="Space">Phím cách (Space)</option>
+        </select>
+      </div>
+
+      <div id="clickOptions" style="display:none;">
+        <div class="row">
+          <button id="btnAddPoint" type="button">Đặt điểm click (mọi màn hình)</button>
+          <button id="btnClearPoints" type="button" class="danger">Xoá tất cả</button>
+        </div>
+        <label for="clickDelayMs">Độ trễ giữa các điểm click (mili-giây)</label>
+        <input id="clickDelayMs" type="number" value="120" min="20" />
+        <div class="points-list" id="pointsList">Chưa có điểm click nào.</div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="btnTestShot" type="button" class="secondary">Chụp thử 1 ảnh</button>
+        <button id="btnTestTurn" type="button" class="secondary">Thử lật 1 trang</button>
+      </div>
+    </div>
+
+    <!-- Thẻ 2 -->
+    <div class="card">
+      <h2>2. Chụp toàn bộ trước, OCR sau khi hoàn tất</h2>
+      <label for="maxPages">Số trang tối đa (0 = tự dừng sau 4 lần liên tiếp không phát hiện trang mới)</label>
+      <input id="maxPages" type="number" value="0" min="0" />
+
+      <label for="pdfChunkSize">Chia PDF mỗi N trang (mặc định 50 trang/file)</label>
+      <input id="pdfChunkSize" type="number" value="50" min="1" />
+
+      <div class="row">
+        <input id="keepImages" type="checkbox" checked />
+        <label for="keepImages" style="margin:0; cursor:pointer;">Giữ lại ảnh rời (0001.png, 0002.png...) sau khi gộp PDF</label>
+      </div>
+
+      <div class="row">
+        <input id="ocrEnabled" type="checkbox" checked />
+        <label for="ocrEnabled" style="margin:0; cursor:pointer;">Bật OCR sau khi chụp xong (PDF tìm kiếm được + ghi nối tiếp vào một file .txt)</label>
+      </div>
+
+      <label>Ngôn ngữ nhận dạng OCR</label>
+      <div class="row" style="gap:14px; margin-top:4px;">
+        <label style="margin:0; cursor:pointer;"><input type="checkbox" class="ocrLang" value="jpn" checked /> Tiếng Nhật</label>
+        <label style="margin:0; cursor:pointer;"><input type="checkbox" class="ocrLang" value="vie" checked /> Tiếng Việt</label>
+        <label style="margin:0; cursor:pointer;"><input type="checkbox" class="ocrLang" value="eng" checked /> Tiếng Anh</label>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <input id="minimizeOnStart" type="checkbox" />
+        <label for="minimizeOnStart" style="margin:0; cursor:pointer;">Thu nhỏ cửa sổ ứng dụng khi bắt đầu chụp (chế độ gửi phím luôn tự thu nhỏ để trình đọc nhận phím)</label>
+      </div>
+    </div>
+
+    <!-- Thẻ 3 -->
+    <div class="card">
+      <h2>3. Thư mục lưu & Cấu hình</h2>
+      <label for="outputDir">Thư mục lưu ảnh, PDF và văn bản OCR</label>
+      <div class="row" style="flex-wrap:nowrap;">
+        <input id="outputDir" type="text" readonly style="flex:1;" />
+        <button id="btnSelectDir" type="button" class="secondary">Chọn...</button>
+        <button id="btnOpenDir" type="button" class="secondary">Mở</button>
+      </div>
+
+      <div class="row" style="flex-wrap:nowrap;">
+        <div style="flex:1;">
+          <label for="countdownSeconds">Đếm ngược trước khi chụp (giây)</label>
+          <input id="countdownSeconds" type="number" value="3" min="0" />
+        </div>
+        <div style="flex:1;">
+          <label for="hotkeyToggle">Phím tắt toàn cục Bắt đầu / Dừng</label>
+          <input id="hotkeyToggle" type="text" value="F8" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button id="btnSaveCfg" type="button" class="secondary">Lưu cấu hình (.json)</button>
+        <button id="btnLoadCfg" type="button" class="secondary">Mở cấu hình (.json)</button>
+      </div>
+    </div>
+
+    <!-- Thẻ 4 -->
+    <div class="card">
+      <h2>4. Điều khiển & Tiến trình</h2>
+      <div class="row">
+        <button id="btnStart" type="button" class="success" style="flex:1; padding:10px;">Bắt đầu chụp</button>
+        <button id="btnStop" type="button" class="danger" style="flex:1; padding:10px;">Dừng lại</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div id="statusText">Sẵn sàng. Nhấn "Bắt đầu chụp" hoặc phím tắt toàn cục để chạy.</div>
+      <div id="filesOut"></div>
+    </div>
+  </div>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>

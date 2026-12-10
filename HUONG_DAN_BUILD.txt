@@ -1,0 +1,38 @@
+BOOK CAPTURE OCR V3 - PHIEN BAN 1.0.1
+====================================
+
+1. Chay thu
+   - Giai nen toan bo project vao mot thu muc.
+   - Nhan dup chay-thu-app.bat.
+   - Script tu cai dependencies, cai binary Electron, xac minh binary, build TypeScript va mo app.
+
+2. Tao EXE Windows
+   - Nhan dup dong-goi-exe.bat.
+   - Script tu cai dependencies, cai/xac minh Electron, build TypeScript va dong goi NSIS + Portable.
+   - File EXE nam trong thu muc release.
+
+3. Yeu cau
+   - Windows 10/11 x64.
+   - Node.js >= 22.12.0 ban x64 va npm.
+   - npm se tao package-lock.json o lan cai dau; giu file nay trong cac lan cap nhat de khoa ca dependencies phu thuoc.
+   - Cac dong "npm warn deprecated" la canh bao dependency cu; rieng chung khong dong nghia cai dat that bai.
+   - Internet de tai npm packages va binary Electron trong lan dau.
+
+4. Xu ly loi Electron tren Node 26
+   - Project dung Electron 45.6.2, nhom ban stable con duoc ho tro tai thoi diem phat hanh.
+   - Electron 45 dung @electron-internal/extract-zip thay cho extract-zip cu, tranh loi giai nen ZIP da duoc bao cao voi Node 26.1+ va Node 24.16+.
+   - scripts/ensure-electron.cjs goi install.js cua package Electron va khong coi exit code 0 la thanh cong neu thieu binary.
+   - Script kiem tra theo manifest Windows x64: electron.exe, ffmpeg.dll, electron_wer.dll, cac DLL Chromium, tai nguyen runtime, xac nhan PE x64, path.txt, dist/version va require('electron').
+   - Khong kiem tra electron.dll: Electron Windows 45 khong phat hanh tep nay; runtime chinh nam trong electron.exe. electron_wer.dll la WER helper phuc vu crashReporter; helper kiem tra yeu cau tep nay de doi chieu day du manifest 45.6.2, du no khong phai dieu kien rieng de khoi dong cua so app.
+   - Co the kiem tra binary da cai ma khong cai lai bang lenh: node scripts\ensure-electron.cjs --check-only (tren Windows x64).
+   - Neu cai dat khong hoan tat, script thu lai nguon chinh va hai mirror; log downloader duoc hien thi.
+
+5. OCR va dau ra
+   - App chup toan bo trang truoc, sau do moi bat dau OCR.
+   - OCR tung trang va ghi noi tiep vao mot file TXT.
+   - PDF duoc chia theo so trang moi phan; TXT van la mot file duy nhat.
+   - Du lieu ngon ngu Tesseract co the duoc tai lan dau neu chua co trong cache offline.
+
+Luu y:
+   - Can cho phep tai binary tu GitHub Releases hoac mirror tuong ung.
+   - Neu antivirus/Windows Smart App Control chan electron.exe, cho phep file da tai tu nguon chinh thuc.
